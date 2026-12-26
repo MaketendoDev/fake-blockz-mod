@@ -1,62 +1,41 @@
 package com.maketendo.items;
 
-import net.minecraft.block.Block;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import com.maketendo.FakeBlockzBlocks;
+import com.maketendo.blockentities.FakeBlockEntity;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 
 public class FakeBlockItem extends BlockItem {
-
-    private final Identifier originalId;
-    private final Block originalBlock;
-
-    /**
-     * Constructs a new FakeBlockItem that represents a ghost version of the original block.
-     *
-     * @param block      The block instance this item places.
-     * @param settings   Item settings.
-     * @param originalId The Identifier of the original block this fake block mimics.
-     */
-    public FakeBlockItem(Block block, Settings settings, Identifier originalId, Block originalBlock) {
-        super(block, settings);
-        this.originalId = originalId;
-        this.originalBlock = originalBlock;
+    public FakeBlockItem(Block block, Properties properties) {
+        super(block, properties);
     }
 
-    /**
-     * Gets the original Identifier of the block this fake block represents.
-     *
-     * @return the original block's Identifier.
-     */
-    public Identifier getOriginalId() {
-        return originalId;
-    }
-
-    /**
-     * Gets the original block this fake block copy off.
-     *
-     * @return the original block.
-     */
-    public Block getOriginalBlock() {
-        return this.originalBlock;
-    }
-
-    /**
-     * Returns the display name of this item, showing the original block's name with " (Ghost)" appended.
-     *
-     * @param stack The item stack.
-     * @return A text component with the display name.
-     */
     @Override
-    public Text getName(ItemStack stack) {
-        String originalName = originalId != null ? originalId.getPath() : "unknown";
-        if (originalName.isEmpty()) {
-            originalName = "unknown";
-        }
-        originalName = originalName.replace('_', ' ');
-        String displayName = Character.toUpperCase(originalName.charAt(0)) + originalName.substring(1);
+    public InteractionResult place(BlockPlaceContext context) {
+        Identifier id = context.getItemInHand().get(FakeBlockzBlocks.MIMICKED_BLOCK);
+        BlockState mimicked = id == null ? null : BuiltInRegistries.BLOCK.getValue(id).getStateForPlacement(context);
 
-        return Text.literal(displayName + " (Fake)");
+        InteractionResult result = super.place(context);
+
+        if (result.consumesAction() && mimicked != null && !context.getLevel().isClientSide()
+                && context.getLevel().getBlockEntity(context.getClickedPos()) instanceof FakeBlockEntity entity) {
+            entity.setMimickedState(mimicked);
+        }
+        return result;
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        Identifier id = stack.get(FakeBlockzBlocks.MIMICKED_BLOCK);
+        if (id == null) return super.getName(stack);
+
+        return BuiltInRegistries.BLOCK.getValue(id).getName().append(" (Fake)");
     }
 }

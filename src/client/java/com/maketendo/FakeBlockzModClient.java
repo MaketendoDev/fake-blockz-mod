@@ -2,17 +2,17 @@ package com.maketendo;
 
 import com.maketendo.renderers.FakeBlockEntityRenderer;
 import net.fabricmc.api.ClientModInitializer;
-
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
-
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.core.WritableRegistry;
 
 public class FakeBlockzModClient implements ClientModInitializer {
 	@Override
+	@SuppressWarnings("unchecked")
 	public void onInitializeClient() {
-		BlockEntityRendererRegistry.register(
-				FakeBlockzBlocks.GHOST_ENTITY_TYPE,
-				FakeBlockEntityRenderer::new
-		);
-
+		BlockEntityRenderers.register((WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+				FakeBlockzBlocks.BLOCK_ENTITY,
+				FakeBlockEntityRenderer::new);
 	}
 }
