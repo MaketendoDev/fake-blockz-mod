@@ -16,7 +16,10 @@
     "environment": "*",
     "entrypoints": {
         "main": [
-            "com.example.examplemod.ExampleMod"
+          "com.maketendo.fabric.FakeBlockzFabric"
+        ],
+        "client": [
+            "com.maketendo.fabric.FakeBlockzFabricClient"
         ]
     },
     "mixins": [
